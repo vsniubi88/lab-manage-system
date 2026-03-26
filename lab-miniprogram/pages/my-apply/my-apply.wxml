@@ -1,0 +1,41 @@
+<!--pages/my-apply/my-apply.wxml-->
+<view class="container">
+  <!-- 顶部状态切换 -->
+  <view class="tab-header">
+    <view class="tab-item {{status === '' ? 'active' : ''}}" bindtap="switchTab" data-status="">全部</view>
+    <view class="tab-item {{status === 'PENDING' ? 'active' : ''}}" bindtap="switchTab" data-status="PENDING">待审核</view>
+    <view class="tab-item {{status === 'APPROVED' ? 'active' : ''}}" bindtap="switchTab" data-status="APPROVED">已通过</view>
+    <view class="tab-item {{status === 'PICKED_UP' ? 'active' : ''}}" bindtap="switchTab" data-status="PICKED_UP">领用中</view>
+  </view>
+
+  <scroll-view scroll-y class="apply-list" bindscrolltolower="loadMore">
+    <view class="apply-card card" wx:for="{{list}}" wx:key="applyId">
+      <view class="card-header">
+        <text class="apply-id">申请单号：{{item.applyId}}</text>
+        <text class="status-text {{item.status}}">{{statusMap[item.status]}}</text>
+      </view>
+      <view class="card-content">
+        <view class="info-row">
+          <text class="label">设备名称：</text>
+          <text class="value">{{item.device.deviceName}}</text>
+        </view>
+        <view class="info-row">
+          <text class="label">借用日期：</text>
+          <text class="value">{{item.borrowTime}}</text>
+        </view>
+        <view class="info-row">
+          <text class="label">预计归还：</text>
+          <text class="value">{{item.returnTime}}</text>
+        </view>
+      </view>
+      <view class="card-footer" wx:if="{{item.status === 'PENDING'}}">
+        <button class="cancel-btn" size="mini" plain bindtap="cancelApply" data-id="{{item.applyId}}">取消申请</button>
+      </view>
+    </view>
+
+    <view class="empty-box" wx:if="{{list.length === 0 && !loading}}">
+      <image src="/images/empty.png"></image>
+      <text>暂无申请记录</text>
+    </view>
+  </scroll-view>
+</view>

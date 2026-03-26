@@ -1,0 +1,43 @@
+<!--pages/devices/devices.wxml-->
+<view class="container">
+  <!-- 搜索筛选区 -->
+  <view class="filter-header">
+    <view class="search-box">
+      <icon type="search" size="14"></icon>
+      <input type="text" placeholder="搜索设备" confirm-type="search" bindconfirm="onSearch" value="{{keyword}}" focus="{{searchFocus}}"/>
+    </view>
+    <scroll-view scroll-x class="type-filter">
+      <view class="type-item {{typeId == 0 ? 'active' : ''}}" bindtap="filterType" data-id="0">全部</view>
+      <view class="type-item {{typeId == item.typeId ? 'active' : ''}}" 
+            wx:for="{{deviceTypes}}" wx:key="typeId" 
+            bindtap="filterType" data-id="{{item.typeId}}">
+        {{item.typeName}}
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 设备列表 -->
+  <scroll-view scroll-y class="device-list" bindscrolltolower="loadMore" refresher-enabled refresher-triggered="{{refreshing}}" bindrefresherrefresh="onRefresh">
+    <view class="device-card card" wx:for="{{devices}}" wx:key="deviceId" bindtap="goDetail" data-id="{{item.deviceId}}" data-name="{{item.deviceName}}" data-status="{{item.status}}">
+      <image class="device-img" src="{{item.image || '/images/default-device.png'}}" mode="aspectFill"></image>
+      <view class="device-info">
+        <view class="device-name ellipsis">{{item.deviceName}}</view>
+        <view class="device-model">型号：{{item.model}}</view>
+        <view class="device-lab">位置：{{item.lab.labName}}</view>
+        <view class="device-status">
+          <text class="tag {{item.status == '正常' ? 'tag-success' : (item.status == '借用中' ? 'tag-warning' : 'tag-danger')}}">
+            {{item.status}}
+          </text>
+        </view>
+      </view>
+    </view>
+    
+    <!-- 加载状态 -->
+    <view class="loading-status" wx:if="{{loading}}">正在加载...</view>
+    <view class="loading-status" wx:if="{{!hasMore && devices.length > 0}}">没有更多了</view>
+    <view class="empty-status" wx:if="{{devices.length == 0 && !loading}}">
+      <image src="/images/empty.png" mode="aspectFit"></image>
+      <text>暂无相关设备</text>
+    </view>
+  </scroll-view>
+</view>

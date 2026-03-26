@@ -1,0 +1,55 @@
+<!--pages/device-detail/device-detail.wxml-->
+<view class="container pb-120">
+  <!-- 图片展示 -->
+  <image class="device-banner" src="{{device.image || '/images/default-device.png'}}" mode="aspectFill" bindtap="previewImage"></image>
+
+  <!-- 基本信息 -->
+  <view class="section card">
+    <view class="device-header">
+      <text class="device-name">{{device.deviceName}}</text>
+      <text class="tag {{device.status == '正常' ? 'tag-success' : (device.status == '借用中' ? 'tag-warning' : 'tag-danger')}}">
+        {{device.status}}
+      </text>
+    </view>
+    <view class="device-model">型号：{{device.model}}</view>
+    <view class="device-lab">所属实验室：{{device.lab.labName}} ({{device.lab.location}})</view>
+  </view>
+
+  <!-- 详细参数 -->
+  <view class="section card">
+    <view class="section-title">详细信息</view>
+    <view class="info-row">
+      <text class="label">设备编号</text>
+      <text class="value">{{device.deviceId}}</text>
+    </view>
+    <view class="info-row">
+      <text class="label">设备类型</text>
+      <text class="value">{{device.deviceType.typeName}}</text>
+    </view>
+    <view class="info-row">
+      <text class="label">采购日期</text>
+      <text class="value">{{device.purchaseDate || '2024-01-01'}}</text>
+    </view>
+    <view class="info-row">
+      <text class="label">负责人</text>
+      <text class="value">{{device.lab.manager}}</text>
+    </view>
+  </view>
+
+  <!-- 设备描述 -->
+  <view class="section card">
+    <view class="section-title">设备描述</view>
+    <view class="description">{{device.description || '暂无详细描述信息。'}}</view>
+  </view>
+
+  <!-- 底部操作栏 -->
+  <view class="bottom-bar">
+    <view class="bar-item" bindtap="goRepair">
+      <image src="/images/icon-repair.png"></image>
+      <text>报修</text>
+    </view>
+    <button class="flex-btn" type="primary" disabled="{{device.status != '正常'}}" bindtap="goBorrow">
+      {{device.status == '正常' ? '立即申请借用' : (device.status == '借用中' ? '已被借用' : '维修中')}}
+    </button>
+  </view>
+</view>

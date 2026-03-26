@@ -1,0 +1,23 @@
+<!--pages/login/login.wxml-->
+<view class="container login-page">
+  <view class="logo-section">
+    <image class="logo" src="/images/logo.png" mode="aspectFit"></image>
+    <view class="title">实验室设备管理系统</view>
+    <view class="subtitle">面向学生与老师的便捷服务</view>
+  </view>
+
+  <view class="login-section">
+    <button class="login-btn" type="primary" bindtap="handleLogin">
+      微信一键授权登录
+    </button>
+    <view class="agreement">
+      登录即代表同意 <text class="link">《用户协议》</text> 和 <text class="link">《隐私政策》</text>
+    </view>
+  </view>
+
+  <!-- 模拟测试登录 (如果后端没有对接真实微信登录) -->
+  <view class="test-login" wx:if="{{isDebug}}">
+    <view class="test-title">测试环境快捷登录</view>
+    <button class="test-btn" size="mini" bindtap="testLogin">使用普通用户登录</button>
+  </view>
+</view>

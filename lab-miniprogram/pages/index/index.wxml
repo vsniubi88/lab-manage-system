@@ -1,0 +1,73 @@
+<!--pages/index/index.wxml-->
+<view class="container">
+  <!-- 顶部搜索 -->
+  <view class="search-bar">
+    <view class="search-input" bindtap="goSearch">
+      <icon type="search" size="14"></icon>
+      <text>搜索实验设备名称、型号</text>
+    </view>
+  </view>
+
+  <!-- 轮播图 -->
+  <swiper class="banner" indicator-dots autoplay circular indicator-active-color="#07c160">
+    <swiper-item>
+      <image src="/images/banner1.png" mode="aspectFill"></image>
+    </swiper-item>
+    <swiper-item>
+      <image src="/images/banner2.png" mode="aspectFill"></image>
+    </swiper-item>
+  </swiper>
+
+  <!-- 核心菜单 -->
+  <view class="menu-grid">
+    <view class="menu-item" bindtap="goDevices" data-status="0">
+      <view class="menu-icon bg-blue">
+        <image src="/images/menu-borrow.png"></image>
+      </view>
+      <text>申请借用</text>
+    </view>
+    <view class="menu-item" bindtap="goRepair">
+      <view class="menu-icon bg-orange">
+        <image src="/images/menu-repair.png"></image>
+      </view>
+      <text>设备报修</text>
+    </view>
+    <view class="menu-item" bindtap="goMyApply">
+      <view class="menu-icon bg-green">
+        <image src="/images/menu-list.png"></image>
+      </view>
+      <text>我的借用</text>
+    </view>
+    <view class="menu-item" bindtap="goLabs">
+      <view class="menu-icon bg-purple">
+        <image src="/images/menu-lab.png"></image>
+      </view>
+      <text>实验室分布</text>
+    </view>
+  </view>
+
+  <!-- 实验室动态/公告 -->
+  <view class="section">
+    <view class="section-title">
+      <text>公告通知</text>
+      <text class="more">查看更多</text>
+    </view>
+    <view class="notice-card card">
+      <view class="notice-tag">置顶</view>
+      <view class="notice-content ellipsis">实验室设备管理系统小程序端正式上线！</view>
+    </view>
+  </view>
+
+  <!-- 常用分类 -->
+  <view class="section">
+    <view class="section-title">
+      <text>设备分类</text>
+    </view>
+    <scroll-view scroll-x class="category-scroll">
+      <view class="category-item" wx:for="{{categories}}" wx:key="id" bindtap="goDevices" data-cid="{{item.id}}">
+        <image src="{{item.icon}}"></image>
+        <text>{{item.name}}</text>
+      </view>
+    </scroll-view>
+  </view>
+</view>

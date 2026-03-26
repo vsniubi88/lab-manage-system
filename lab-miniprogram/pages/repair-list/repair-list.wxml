@@ -1,0 +1,34 @@
+<!--pages/repair-list/repair-list.wxml-->
+<view class="container">
+  <scroll-view scroll-y class="repair-list" bindscrolltolower="loadMore">
+    <view class="repair-card card" wx:for="{{list}}" wx:key="repairId">
+      <view class="card-header">
+        <text class="repair-id">报修单号：{{item.repairId}}</text>
+        <text class="status-tag status-{{item.status}}">{{statusMap[item.status]}}</text>
+      </view>
+      <view class="card-content">
+        <view class="info-row">
+          <text class="label">报修设备：</text>
+          <text class="value">{{item.device.deviceName}}</text>
+        </view>
+        <view class="info-row">
+          <text class="label">报修时间：</text>
+          <text class="value">{{item.reportTime}}</text>
+        </view>
+        <view class="info-row">
+          <text class="label">故障描述：</text>
+          <text class="value ellipsis-2">{{item.description}}</text>
+        </view>
+        <view class="info-row" wx:if="{{item.repairResult}}">
+          <text class="label">维修结果：</text>
+          <text class="value">{{item.repairResult}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="empty-box" wx:if="{{list.length === 0 && !loading}}">
+      <image src="/images/empty.png"></image>
+      <text>暂无报修记录</text>
+    </view>
+  </scroll-view>
+</view>

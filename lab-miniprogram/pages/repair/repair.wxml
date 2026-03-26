@@ -1,0 +1,24 @@
+<!--pages/repair/repair.wxml-->
+<view class="container">
+  <view class="device-card card">
+    <text class="label">报修设备：</text>
+    <text class="value">{{deviceName}}</text>
+  </view>
+
+  <view class="form-card card">
+    <view class="section-title">故障描述</view>
+    <textarea class="repair-textarea" placeholder="请详细描述设备故障现象，方便维修人员快速定位问题..." bindinput="onDescInput" maxlength="500"></textarea>
+    <view class="word-count">{{description.length}}/500</view>
+  </view>
+
+  <view class="tip-box">
+    <text class="tip-title">温馨提示：</text>
+    <text class="tip-item">1. 请确保描述信息真实准确；</text>
+    <text class="tip-item">2. 提交后维修人员会尽快处理；</text>
+    <text class="tip-item">3. 您可以在“我的报修”中查看进度。</text>
+  </view>
+
+  <view class="footer">
+    <button class="submit-btn" type="primary" bindtap="submitRepair" loading="{{submitting}}">提交报修单</button>
+  </view>
+</view>

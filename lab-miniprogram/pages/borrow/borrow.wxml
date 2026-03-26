@@ -1,0 +1,43 @@
+<!--pages/borrow/borrow.wxml-->
+<view class="container">
+  <view class="form-card card">
+    <view class="form-item arrow" bindtap="selectDevice">
+      <text class="label">设备名称</text>
+      <text class="value {{!deviceName ? 'placeholder' : ''}}">{{deviceName || '请选择设备'}}</text>
+    </view>
+
+    <view class="form-item">
+      <text class="label">借用人</text>
+      <text class="value">{{userInfo.realName}}</text>
+    </view>
+
+    <picker mode="date" value="{{borrowDate}}" start="{{minDate}}" bindchange="onDateChange" data-type="borrow">
+      <view class="form-item arrow">
+        <text class="label">借用日期</text>
+        <text class="value {{!borrowDate ? 'placeholder' : ''}}">{{borrowDate || '请选择'}}</text>
+      </view>
+    </picker>
+
+    <picker mode="date" value="{{returnDate}}" start="{{borrowDate || minDate}}" bindchange="onDateChange" data-type="return">
+      <view class="form-item arrow">
+        <text class="label">预计归还</text>
+        <text class="value {{!returnDate ? 'placeholder' : ''}}">{{returnDate || '请选择'}}</text>
+      </view>
+    </picker>
+
+    <view class="form-area">
+      <text class="label">借用用途</text>
+      <textarea placeholder="请详细说明借用用途，如：某课程实验、某项目研发等" bindinput="onReasonInput" maxlength="200"></textarea>
+      <view class="word-count">{{reason.length}}/200</view>
+    </view>
+  </view>
+
+  <view class="tip-section">
+    <icon type="info" size="14" color="#999"></icon>
+    <text>提交申请后请等待管理员审核，审核通过后即可前往实验室领取设备。</text>
+  </view>
+
+  <view class="footer">
+    <button class="submit-btn" type="primary" bindtap="submitApply" loading="{{submitting}}">提交借用申请</button>
+  </view>
+</view>
