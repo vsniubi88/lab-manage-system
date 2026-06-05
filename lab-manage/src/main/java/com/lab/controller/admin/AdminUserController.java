@@ -28,8 +28,12 @@ public class AdminUserController {
     @GetMapping
     public Result<Page<User>> findAll(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(required = false) String username) {
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "userId"));
+        if (username != null && !username.isEmpty()) {
+            return Result.success(userService.findByUsernameContaining(username, pageable));
+        }
         return Result.success(userService.findAll(pageable));
     }
 
@@ -49,6 +53,9 @@ public class AdminUserController {
     public Result<User> save(@RequestBody User user) {
         if (userService.existsByUsername(user.getUsername())) {
             return Result.error("用户名已存在");
+        }
+        if (user.getPassword() == null || user.getPassword().trim().isEmpty()) {
+            return Result.error("密码不能为空");
         }
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         user.setStatus(1);

@@ -17,7 +17,7 @@
       <view class="card-content">
         <view class="info-row">
           <text class="label">设备名称：</text>
-          <text class="value">{{item.device.deviceName}}</text>
+          <text class="value">{{item.deviceName}}</text>
         </view>
         <view class="info-row">
           <text class="label">借用日期：</text>
@@ -27,8 +27,28 @@
           <text class="label">预计归还：</text>
           <text class="value">{{item.returnTime}}</text>
         </view>
+        <view class="info-row">
+          <text class="label">申请时间：</text>
+          <text class="value">{{item.createTime}}</text>
+        </view>
+        <view class="info-row" wx:if="{{item.firstApproveTime}}">
+          <text class="label">一级审核：</text>
+          <text class="value">{{item.firstApproveTime}}</text>
+        </view>
+        <view class="info-row" wx:if="{{item.secondApproveTime}}">
+          <text class="label">二级审核：</text>
+          <text class="value">{{item.secondApproveTime}}</text>
+        </view>
+        <view class="info-row" wx:if="{{item.approveTime && !item.firstApproveTime}}">
+          <text class="label">审核时间：</text>
+          <text class="value">{{item.approveTime}}</text>
+        </view>
+        <view class="info-row" wx:if="{{item.status === '已驳回' && item.remark}}">
+          <text class="label">驳回理由：</text>
+          <text class="value reject-reason">{{item.remark}}</text>
+        </view>
       </view>
-      <view class="card-footer" wx:if="{{item.status === 'PENDING'}}">
+      <view class="card-footer" wx:if="{{item.status === '待审核'}}">
         <button class="cancel-btn" size="mini" plain bindtap="cancelApply" data-id="{{item.applyId}}">取消申请</button>
       </view>
     </view>

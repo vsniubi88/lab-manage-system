@@ -15,4 +15,5 @@ public interface UserRepository extends JpaRepository<User, Long> {
     boolean existsByUsername(String username);
     List<User> findByRole(String role);
     Page<User> findAll(Pageable pageable);
+    Page<User> findByUsernameContaining(String username, Pageable pageable);
 }

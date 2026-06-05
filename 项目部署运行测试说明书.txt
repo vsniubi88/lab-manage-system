@@ -1,0 +1,227 @@
+实验室设备管理系统 - 部署运行测试说明书
+
+一、项目现状分析
+
+1. 项目结构
+lab-manage/
+├── lab-manage/          # 后端Spring Boot项目
+├── lab-admin-vue/       # 前端Vue管理后台
+├── lab-miniprogram/     # 微信小程序学生端
+└── lab_management_backup_utf8_final.sql  # 数据库SQL
+
+2. 技术栈
+- 后端：Java 17 + Spring Boot 3.2.3 + Spring Data JPA + MySQL
+- 前端：Vue 3 + Element Plus + ECharts + Vite
+- 数据库：MySQL 8.0+
+- 安全：Spring Security + JWT
+- 缓存：Redis（可选）
+
+二、部署环境要求
+
+1. 硬件要求
+- CPU：至少 2核
+- 内存：至少 4GB
+- 磁盘：至少 20GB 可用空间
+
+2. 软件要求
+软件：JDK 17+，用途：运行后端，安装要求：必须安装
+软件：MySQL 8.0+，用途：数据库，安装要求：必须安装
+软件：Node.js 18+，用途：前端构建（可选），安装要求：仅开发时需要
+软件：Redis 6.0+，用途：缓存（可选），安装要求：可选安装
+软件：Nginx 1.18+，用途：前端部署（可选），安装要求：可选安装
+
+三、部署步骤
+
+1. 数据库部署
+
+1.1 创建数据库
+CREATE DATABASE lab_management CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+1.2 导入数据
+Windows:
+mysql -u root -p lab_management < lab_management_backup_utf8_final.sql
+
+Linux:
+mysql -u root -p lab_management < lab_management_backup_utf8_final.sql
+
+1.3 验证数据库
+USE lab_management;
+SHOW TABLES;
+SELECT COUNT(*) FROM user;
+
+2. 后端部署
+
+2.1 配置修改
+- 文件：lab-manage/src/main/resources/application.yml
+- 修改项：
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/lab_management?useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=utf-8&allowPublicKeyRetrieval=true
+    username: root
+    password: 你的密码
+
+2.2 启动后端
+方式1：使用jar包
+java -jar lab-manage-0.0.1-SNAPSHOT.jar
+
+方式2：使用Maven
+cd lab-manage
+./mvnw.cmd spring-boot:run -DskipTests
+
+2.3 验证后端
+- 访问：http://localhost:8081/api/health
+- 预期：返回健康状态信息
+
+3. 前端部署
+
+3.1 方式1：开发模式运行
+cd lab-admin-vue
+npm install
+npm run dev
+- 访问：http://localhost:5173
+
+3.2 方式2：生产模式部署
+1. 构建前端：
+cd lab-admin-vue
+npm run build
+
+2. 部署到Nginx：
+server {
+  listen 80;
+  server_name localhost;
+  
+  location / {
+    root /path/to/lab-admin-vue/dist;
+    index index.html;
+    try_files $uri $uri/ /index.html;
+  }
+  
+  location /api {
+    proxy_pass http://localhost:8081;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+  }
+}
+
+3. 访问：http://localhost
+
+4. 微信小程序部署
+
+4.1 导入项目
+- 打开微信开发者工具
+- 导入 lab-miniprogram 目录
+- 使用测试号或正式AppID
+
+4.2 配置
+- 文件：lab-miniprogram/utils/api.js
+- 修改：确保API地址指向正确的后端服务
+
+4.3 运行
+- 在微信开发者工具中预览
+- 真机调试
+
+四、测试方案
+
+1. 功能测试
+
+1.1 用户管理
+- 测试点：登录、角色权限
+- 账号：
+  - 管理员：admin / 123456
+  - 实验室管理员：manager / 123456
+  - 学生：user / 123456
+- 预期：不同角色看到不同菜单，权限控制生效
+
+1.2 实验室管理
+- 测试点：添加、编辑、删除实验室
+- 预期：实验室信息正确保存，关联关系正确
+
+1.3 设备管理
+- 测试点：添加设备、更新状态、查询设备
+- 预期：设备信息完整，状态更新正确
+
+1.4 借用申请
+- 测试点：提交申请、审核流程、借用记录
+- 预期：申请流程完整，状态流转正确
+
+1.5 设备维修
+- 测试点：提交报修、处理维修、维修记录
+- 预期：维修流程完整，状态更新正确
+
+1.6 数据统计
+- 测试点：设备状态分布、借用趋势
+- 预期：图表显示正确，数据统计准确
+
+2. 性能测试
+
+2.1 响应时间
+- 测试工具：Postman
+- 测试点：API响应时间
+- 预期：90%请求响应时间 < 1000ms
+
+2.2 并发测试
+- 测试工具：JMeter
+- 测试场景：100并发用户同时访问
+- 预期：系统稳定运行，无错误
+
+3. 兼容性测试
+
+3.1 浏览器兼容性
+- 测试浏览器：Chrome、Firefox、Edge、Safari
+- 预期：页面显示正常，功能可用
+
+3.2 移动端兼容性
+- 测试设备：iOS、Android
+- 预期：小程序运行正常，功能可用
+
+五、常见问题处理
+
+1. 数据库连接失败
+- 症状：后端启动时出现数据库连接错误
+- 解决方案：
+  - 检查MySQL服务是否运行
+  - 确认数据库连接信息正确
+  - 检查防火墙是否允许连接
+
+2. 跨域问题
+- 症状：前端请求后端API时出现跨域错误
+- 解决方案：
+  - 确认后端CORS配置正确
+  - 使用Nginx/Apache代理
+  - 开发环境使用Vite代理
+
+3. 端口被占用
+- 症状：启动时提示端口被占用
+- 解决方案：
+  - 修改 application.yml 中的 server.port
+  - 停止占用端口的进程
+
+4. 权限问题
+- 症状：访问某些页面提示无权限
+- 解决方案：
+  - 检查用户角色是否正确
+  - 确认权限配置正确
+
+六、维护与监控
+
+1. 日志管理
+- 后端日志：logs/ 目录
+- 前端日志：浏览器控制台
+
+2. 备份策略
+- 数据库备份：定期导出SQL
+- 代码备份：使用版本控制
+
+3. 升级方案
+- 后端：替换jar包，重启服务
+- 前端：重新构建并部署
+- 数据库：使用数据库迁移脚本
+
+七、交付清单
+
+1. 后端jar包：lab-manage-0.0.1-SNAPSHOT.jar
+2. 前端dist：静态资源文件
+3. 数据库SQL：完整数据库脚本
+4. 小程序代码：微信小程序源码
+5. 部署文档：本说明书
+

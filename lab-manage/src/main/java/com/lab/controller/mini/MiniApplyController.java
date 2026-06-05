@@ -68,6 +68,20 @@ public class MiniApplyController {
     User user = userService.findById(userId)
         .orElseThrow(() -> new RuntimeException("用户不存在"));
 
+    // 检查是否存在重复的待审核申请
+    if (apply.getDevice() != null && apply.getDevice().getDeviceId() != null && 
+        apply.getStartTime() != null && apply.getEndTime() != null) {
+      boolean exists = applyService.existsPendingApply(
+          userId, 
+          apply.getDevice().getDeviceId(), 
+          apply.getStartTime(), 
+          apply.getEndTime()
+      );
+      if (exists) {
+        return Result.error("已存在相同的待审核申请，请勿重复提交");
+      }
+    }
+
     apply.setUser(user);
     apply.setStatus("待审核");
 

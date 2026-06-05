@@ -33,5 +33,27 @@ public interface DeviceService {
 
   void deleteById(Long id);
 
+  void deleteRelatedRecords(Long deviceId);
+
   List<Map<String, Object>> findUsageRanking();
+
+  List<Device> findByDeviceTypeCategory(String deviceTypeCategory);
+
+  Page<Device> searchWithTypeCategory(String deviceName, Long typeId, String status, String deviceTypeCategory, Long labId, Pageable pageable);
+
+  boolean isFixedDevice(Long deviceId);
+
+  boolean isConsumableDevice(Long deviceId);
+
+  boolean isStateDevice(Long deviceId);
+
+  boolean isInstrumentDevice(Long deviceId);
+
+  void reduceStock(Long deviceId, int quantity);
+
+  void increaseStock(Long deviceId, int quantity);
+
+  boolean existsByDeviceCode(String deviceCode);
+
+  boolean existsByDeviceCodeAndDeviceIdNot(String deviceCode, Long deviceId);
 }

@@ -5,7 +5,7 @@
     "include": []
   },
   "setting": {
-    "urlCheck": true,
+    "urlCheck": false,
     "es6": true,
     "enhance": false,
     "postcss": true,
@@ -50,7 +50,7 @@
   },
   "compileType": "miniprogram",
   "libVersion": "2.19.4",
-  "appid": "wx72addeffb9679010",
+  "appid": "wxde042a41d2735ad4",
   "projectname": "lab-miniprogram",
   "isGameTourist": false,
   "condition": {

@@ -7,9 +7,14 @@ import zhCn from 'element-plus/es/locale/lang/zh-cn'
 
 import App from './App.vue'
 import router from './router'
+import './styles/theme.css'
 
 const app = createApp(App)
 const pinia = createPinia()
+
+// 初始化主题
+const theme = localStorage.getItem('theme') || 'light'
+document.documentElement.setAttribute('data-theme', theme)
 
 for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
   app.component(key, component)

@@ -3,8 +3,10 @@ package com.lab.controller.admin;
 import com.lab.common.Result;
 import com.lab.service.StatisticsService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.CacheManager;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -19,6 +21,9 @@ public class StatisticsController {
 
     @Autowired
     private StatisticsService statisticsService;
+
+    @Autowired
+    private CacheManager cacheManager;
 
     @GetMapping("/dashboard")
     public Result<Map<String, Object>> getDashboardStats() {
@@ -39,6 +44,11 @@ public class StatisticsController {
     public Result<Map<String, Object>> getBorrowStats() {
         return Result.success(statisticsService.getBorrowStats());
     }
+    
+    @GetMapping("/borrows/by-date-range")
+    public Result<Map<String, Object>> getBorrowStatsByDateRange(@RequestParam String startDate, @RequestParam String endDate) {
+        return Result.success(statisticsService.getBorrowStatsByDateRange(startDate, endDate));
+    }
 
     @GetMapping("/repairs")
     public Result<Map<String, Object>> getRepairStats() {
@@ -56,7 +66,15 @@ public class StatisticsController {
     }
 
     @GetMapping("/lab-usage")
-    public Result<List<Map<String, Object>>> getLabUsageStats() {
+    public Result<Map<String, Object>> getLabUsageStats() {
         return Result.success(statisticsService.getLabUsageStats());
+    }
+
+    @PostMapping("/clear-cache")
+    public Result<String> clearCache() {
+        cacheManager.getCacheNames().forEach(cacheName -> {
+            cacheManager.getCache(cacheName).clear();
+        });
+        return Result.success("缓存已清空");
     }
 }

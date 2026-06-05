@@ -42,9 +42,9 @@
         </el-table-column>
         <el-table-column label="操作" width="180">
           <template #default="{ row }">
-            <el-button size="small" type="primary" @click="handleRepair(row)" v-if="row.status === 0">受理</el-button>
-            <el-button size="small" type="success" @click="handleFinish(row)" v-if="row.status === 1">完成</el-button>
-            <el-button size="small" type="danger" @click="handleScrap(row)" v-if="row.status === 1">报废</el-button>
+            <el-button size="small" type="primary" @click="handleRepair(row)" v-if="row.status === '待处理'">受理</el-button>
+            <el-button size="small" type="success" @click="handleFinish(row)" v-if="row.status === '维修中'">完成</el-button>
+            <el-button size="small" type="danger" @click="handleScrap(row)" v-if="row.status === '维修中'">报废</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -80,6 +80,7 @@
 
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
+import { useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import repairApi from '@/api/modules/repair'
 
@@ -88,12 +89,21 @@ const repairList = ref([])
 const total = ref(0)
 const repairVisible = ref(false)
 const currentRepair = ref(null)
+const route = useRoute()
 
 const queryParams = reactive({
   page: 1,
   size: 10,
   deviceName: '',
-  status: null
+  status: ''
+})
+
+onMounted(() => {
+  // 从路由参数中获取状态过滤
+  if (route.query.status) {
+    queryParams.status = route.query.status
+  }
+  getList()
 })
 
 const getList = async () => {
@@ -101,12 +111,19 @@ const getList = async () => {
   try {
     const res = await repairApi.getList({
       page: queryParams.page - 1,
-      size: queryParams.size,
-      deviceName: queryParams.deviceName || null,
-      status: getStatusLabel(queryParams.status) || null
+      size: queryParams.size
     })
     if (res.code === 200) {
-      repairList.value = res.data.content
+      let list = res.data.content
+      // 前端过滤
+      if (queryParams.deviceName) {
+        list = list.filter(item => item.device && item.device.deviceName && item.device.deviceName.includes(queryParams.deviceName))
+      }
+      if (queryParams.status !== null) {
+        const statusLabel = getStatusLabel(queryParams.status)
+        list = list.filter(item => item.status === statusLabel)
+      }
+      repairList.value = list
       total.value = res.data.totalElements
     }
   } catch (error) {
@@ -169,6 +186,11 @@ const handleScrap = (row) => {
 }
 
 const getStatusLabel = (status) => {
+  // 如果已经是中文状态，直接返回
+  if (['待处理', '维修中', '已修复', '报废', '无法修复'].includes(status)) {
+    return status
+  }
+  // 数字转中文
   const map = ['待处理', '维修中', '已修复', '报废']
   return map[status] || status
 }
@@ -179,6 +201,7 @@ const getStatusType = (status) => {
     '维修中': 'primary',
     '已修复': 'success',
     '报废': 'danger',
+    '无法修复': 'danger',
     0: 'warning',
     1: 'primary',
     2: 'success',

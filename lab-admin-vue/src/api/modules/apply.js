@@ -1,4 +1,4 @@
-import api from '../index'
+import api from '../../utils/request'
 
 export default {
   // 分页获取申请列表

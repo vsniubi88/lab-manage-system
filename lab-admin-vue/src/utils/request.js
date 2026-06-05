@@ -3,8 +3,9 @@ import { ElMessage } from 'element-plus'
 import nprogress from 'nprogress'
 import 'nprogress/nprogress.css'
 
+// 开发环境配置
 const request = axios.create({
-  baseURL: '/api/admin',
+  baseURL: '/api',
   timeout: 10000
 })
 
@@ -28,25 +29,25 @@ request.interceptors.request.use(
 request.interceptors.response.use(
   response => {
     nprogress.done()
-    const { code, data, message } = response.data
+    const { code, data, msg } = response.data
     if (code === 200) {
-      return data
+      return response.data
     } else {
-      ElMessage.error(message || '请求失败')
-      return Promise.reject(new Error(message || '请求失败'))
+      ElMessage.error(msg || '请求失败')
+      return Promise.reject(new Error(msg || '请求失败'))
     }
   },
   error => {
     nprogress.done()
     let message = '网络错误'
     if (error.response) {
-      if (error.response.status === 401) {
+      if (error.response.status === 401 || error.response.status === 403) {
         message = '登录状态过期，请重新登录'
         localStorage.removeItem('token')
         localStorage.removeItem('userInfo')
         window.location.href = '/login'
       } else {
-        message = error.response.data.message || '服务器内部错误'
+        message = error.response.data.msg || '服务器内部错误'
       }
     }
     ElMessage.error(message)

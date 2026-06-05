@@ -45,19 +45,21 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             username = jwtUtil.extractUsername(jwt);
 
             if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-                UserDetails userDetails = this.userDetailsService.loadUserByUsername(username);
+                // 从JWT token中直接提取角色信息
+                String role = jwtUtil.extractRole(jwt);
                 
                 if (jwtUtil.validateToken(jwt, username)) {
-                    String role = jwtUtil.extractRole(jwt);
+                    // 创建角色权限列表
                     SimpleGrantedAuthority authority = new SimpleGrantedAuthority("ROLE_" + role);
                     
                     UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
-                        userDetails,
+                        username,
                         null,
                         Collections.singletonList(authority)
                     );
                     authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                     SecurityContextHolder.getContext().setAuthentication(authToken);
+                    System.out.println("JWT认证成功: " + username + ", 角色: " + role);
                 }
             }
         } catch (Exception e) {

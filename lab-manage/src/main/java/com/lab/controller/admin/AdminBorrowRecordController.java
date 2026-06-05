@@ -3,6 +3,7 @@ package com.lab.controller.admin;
 import com.lab.common.Result;
 import com.lab.entity.BorrowRecord;
 import com.lab.service.BorrowRecordService;
+import com.lab.service.DeviceService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -21,6 +22,9 @@ public class AdminBorrowRecordController {
 
     @Autowired
     private BorrowRecordService borrowRecordService;
+    
+    @Autowired
+    private DeviceService deviceService;
 
     @GetMapping
     public Result<Page<BorrowRecord>> findAll(
@@ -54,7 +58,18 @@ public class AdminBorrowRecordController {
 
     @PostMapping
     public Result<BorrowRecord> save(@RequestBody BorrowRecord borrowRecord) {
-        return Result.success(borrowRecordService.save(borrowRecord));
+        // 保存借用记录
+        BorrowRecord savedRecord = borrowRecordService.save(borrowRecord);
+        
+        // 更新设备状态为借用中
+        if (savedRecord.getDevice() != null) {
+            deviceService.findById(savedRecord.getDevice().getDeviceId()).ifPresent(device -> {
+                device.setStatus("借用中");
+                deviceService.save(device);
+            });
+        }
+        
+        return Result.success(savedRecord);
     }
 
     @PutMapping("/{id}/return")
@@ -65,7 +80,18 @@ public class AdminBorrowRecordController {
         record.setStatus("已归还");
         record.setReturnTime(LocalDateTime.now());
         
-        return Result.success(borrowRecordService.save(record));
+        // 保存借用记录
+        BorrowRecord savedRecord = borrowRecordService.save(record);
+        
+        // 更新设备状态为正常
+        if (savedRecord.getDevice() != null) {
+            deviceService.findById(savedRecord.getDevice().getDeviceId()).ifPresent(device -> {
+                device.setStatus("正常");
+                deviceService.save(device);
+            });
+        }
+        
+        return Result.success(savedRecord);
     }
 
     @PutMapping("/{id}/mark-overdue")

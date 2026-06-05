@@ -9,7 +9,8 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
-import java.util.Collections;
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 public class CustomUserDetailsService implements UserDetailsService {
@@ -23,19 +24,24 @@ public class CustomUserDetailsService implements UserDetailsService {
             .orElseThrow(() -> new UsernameNotFoundException("用户不存在: " + username));
 
         String role = user.getRole();
-        String authority;
+        List<SimpleGrantedAuthority> authorities = new ArrayList<>();
+        
+        // 添加数据库原始角色名作为权限
+        authorities.add(new SimpleGrantedAuthority("ROLE_" + role));
+        
+        // 添加标准角色名作为权限映射
         if ("负责人".equals(role)) {
-            authority = "ROLE_ADMIN";
+            authorities.add(new SimpleGrantedAuthority("ROLE_ADMIN"));
         } else if ("管理员".equals(role)) {
-            authority = "ROLE_MANAGER";
-        } else {
-            authority = "ROLE_USER";
+            authorities.add(new SimpleGrantedAuthority("ROLE_MANAGER"));
+        } else if ("用户".equals(role)) {
+            authorities.add(new SimpleGrantedAuthority("ROLE_USER"));
         }
         
         return new org.springframework.security.core.userdetails.User(
             user.getUsername(),
             user.getPassword(),
-            Collections.singletonList(new SimpleGrantedAuthority(authority))
+            authorities
         );
     }
 }

@@ -90,11 +90,15 @@ const handleLogin = async () => {
     if (valid) {
       loading.value = true
       try {
-        const data = await loginApi(loginForm)
-        userStore.setToken(data.token)
-        userStore.setUserInfo(data)
-        ElMessage.success('登录成功')
-        router.push('/')
+        const res = await loginApi(loginForm)
+        if (res.code === 200 && res.data) {
+          userStore.setToken(res.data.token)
+          userStore.setUserInfo(res.data)
+          ElMessage.success('登录成功')
+          router.push('/')
+        } else {
+          ElMessage.error(res.message || '登录失败')
+        }
       } catch (error) {
         console.error('Login error:', error)
       } finally {

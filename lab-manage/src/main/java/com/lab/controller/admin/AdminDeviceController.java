@@ -29,14 +29,15 @@ public class AdminDeviceController {
       @RequestParam(defaultValue = "10") int size,
       @RequestParam(required = false) String deviceName,
       @RequestParam(required = false) Long typeId,
+      @RequestParam(required = false) String deviceTypeCategory,
       @RequestParam(required = false) String status,
       @RequestParam(defaultValue = "deviceId") String sortBy,
       @RequestParam(defaultValue = "desc") String direction) {
     Sort sort = Sort.by(direction.equalsIgnoreCase("asc") ? Sort.Direction.ASC : Sort.Direction.DESC, sortBy);
     Pageable pageable = PageRequest.of(page, size, sort);
 
-    if ((deviceName != null && !deviceName.isEmpty()) || typeId != null || (status != null && !status.isEmpty())) {
-      return Result.success(deviceService.search(deviceName, typeId, status, pageable));
+    if ((deviceName != null && !deviceName.isEmpty()) || typeId != null || (status != null && !status.isEmpty()) || (deviceTypeCategory != null && !deviceTypeCategory.isEmpty())) {
+      return Result.success(deviceService.searchWithTypeCategory(deviceName, typeId, status, deviceTypeCategory, null, pageable));
     }
     return Result.success(deviceService.findAll(pageable));
   }
@@ -95,6 +96,25 @@ public class AdminDeviceController {
     Device device = deviceService.findById(id)
         .orElseThrow(() -> new RuntimeException("设备不存在"));
     device.setStatus(status);
+    return Result.success(deviceService.save(device));
+  }
+
+  @GetMapping("/check-device-code")
+  public Result<Boolean> checkDeviceCode(@RequestParam String deviceCode, @RequestParam(required = false) Long deviceId) {
+    boolean exists;
+    if (deviceId != null) {
+      exists = deviceService.existsByDeviceCodeAndDeviceIdNot(deviceCode, deviceId);
+    } else {
+      exists = deviceService.existsByDeviceCode(deviceCode);
+    }
+    return Result.success(exists);
+  }
+
+  @PutMapping("/{id}/stock")
+  public Result<Device> updateStock(@PathVariable Long id, @RequestParam Integer stock) {
+    Device device = deviceService.findById(id)
+        .orElseThrow(() -> new RuntimeException("设备不存在"));
+    device.setStock(stock);
     return Result.success(deviceService.save(device));
   }
 }

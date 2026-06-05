@@ -2,7 +2,9 @@ package com.lab.controller.mini;
 
 import com.lab.common.Result;
 import com.lab.entity.Device;
+import com.lab.entity.Lab;
 import com.lab.service.DeviceService;
+import com.lab.service.LabService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -21,15 +23,20 @@ public class MiniDeviceController {
   @Autowired
   private DeviceService deviceService;
 
+  @Autowired
+  private LabService labService;
+
   @GetMapping
   public Result<Page<Device>> findAll(
       @RequestParam(defaultValue = "0") int page,
       @RequestParam(defaultValue = "10") int size,
       @RequestParam(required = false) Long typeId,
-      @RequestParam(required = false) String deviceName) {
+      @RequestParam(required = false) String deviceName,
+      @RequestParam(required = false) String deviceTypeCategory,
+      @RequestParam(required = false) Long labId) {
     Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "deviceId"));
     // 使用更健壮的 Specification 查询方法
-    return Result.success(deviceService.search(deviceName, typeId, null, pageable));
+    return Result.success(deviceService.searchWithTypeCategory(deviceName, typeId, null, deviceTypeCategory, labId, pageable));
   }
 
   @GetMapping("/{id}")
@@ -57,5 +64,10 @@ public class MiniDeviceController {
   @GetMapping("/by-type/{typeId}")
   public Result<List<Device>> findByTypeId(@PathVariable Long typeId) {
     return Result.success(deviceService.findByTypeId(typeId));
+  }
+
+  @GetMapping("/labs")
+  public Result<List<Lab>> findAllLabs() {
+    return Result.success(labService.findAll());
   }
 }

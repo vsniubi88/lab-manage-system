@@ -34,4 +34,7 @@ public interface ApplyService {
   void deleteById(Long id);
 
   Map<String, Object> getStatistics();
+
+  // 检查是否存在重复的待审核申请
+  boolean existsPendingApply(Long userId, Long deviceId, java.time.LocalDateTime startTime, java.time.LocalDateTime endTime);
 }

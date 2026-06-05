@@ -27,7 +27,12 @@ public class LabServiceImpl implements LabService {
 
     @Override
     public List<Lab> findAll() {
-        return labRepository.findAll();
+        return labRepository.findAllWithManagers();
+    }
+
+    @Override
+    public List<Lab> findAllWithManagers() {
+        return labRepository.findAllWithManagers();
     }
 
     @Override

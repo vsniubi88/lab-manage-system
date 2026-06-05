@@ -75,6 +75,15 @@
           </el-breadcrumb>
         </div>
         <div class="header-right">
+          <el-button 
+            type="text" 
+            class="theme-toggle-btn"
+            @click="userStore.toggleTheme()"
+            title="切换主题"
+          >
+            <el-icon v-if="!userStore.isDark"><Moon /></el-icon>
+            <el-icon v-else><Sunny /></el-icon>
+          </el-button>
           <el-dropdown @command="handleCommand">
             <span class="user-info">
               {{ userStore.userInfo.username || '管理员' }}
@@ -109,7 +118,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useUserStore } from '../store/user'
 import { 
   DataBoard, Management, Stamp, Tools, User, Collection, School, TrendCharts,
-  HomeFilled, Expand, Fold, ArrowDown 
+  HomeFilled, Expand, Fold, ArrowDown, Moon, Sunny 
 } from '@element-plus/icons-vue'
 
 const route = useRoute()
@@ -173,6 +182,10 @@ const handleCommand = (command) => {
   display: flex;
   align-items: center;
   cursor: pointer;
+}
+.theme-toggle-btn {
+  margin-right: 20px;
+  font-size: 18px;
 }
 .main {
   background-color: #f0f2f5;

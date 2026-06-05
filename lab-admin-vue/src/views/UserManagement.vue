@@ -226,22 +226,42 @@ const handleResetPwd = (row) => {
 }
 
 const submitForm = async () => {
-  await userFormRef.value.validate(async (valid) => {
-    if (valid) {
-      let res
-      if (dialogType.value === 'add') {
-        res = await userApi.add(userForm)
-      } else {
-        res = await userApi.update(userForm.userId, userForm)
-      }
-      
-      if (res.code === 200) {
-        ElMessage.success(dialogType.value === 'add' ? '新增成功' : '修改成功')
-        dialogVisible.value = false
-        getList()
-      }
+  try {
+    await userFormRef.value.validate()
+    
+    // 构建提交数据，只包含需要的字段
+    const submitData = {
+      username: userForm.username,
+      password: userForm.password,
+      realName: userForm.realName,
+      role: userForm.role,
+      phone: userForm.phone,
+      email: userForm.email,
+      status: 1
     }
-  })
+    
+    let res
+    if (dialogType.value === 'add') {
+      res = await userApi.add(submitData)
+    } else {
+      res = await userApi.update(userForm.userId, submitData)
+    }
+    
+    if (res.code === 200) {
+      ElMessage.success(dialogType.value === 'add' ? '新增成功' : '修改成功')
+      dialogVisible.value = false
+      getList()
+    } else {
+      ElMessage.error(res.msg || '操作失败')
+    }
+  } catch (error) {
+    console.error('提交失败:', error)
+    if (error.response) {
+      ElMessage.error(error.response.data.msg || '网络请求失败')
+    } else {
+      ElMessage.error('表单验证失败，请检查输入')
+    }
+  }
 }
 
 const handleSizeChange = (val) => {

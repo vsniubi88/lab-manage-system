@@ -2,28 +2,44 @@
 <view class="container">
   <!-- 搜索筛选区 -->
   <view class="filter-header">
-    <view class="search-box">
-      <icon type="search" size="14"></icon>
-      <input type="text" placeholder="搜索设备" confirm-type="search" bindconfirm="onSearch" value="{{keyword}}" focus="{{searchFocus}}"/>
+    <view class="search-container">
+      <view class="search-input-wrapper" bindtap="onSearchBoxTap">
+        <icon type="search" size="16"></icon>
+        <input type="text" placeholder="搜索设备" confirm-type="search" bindconfirm="onSearch" bindinput="onInput" value="{{keyword}}" id="searchInput" bindfocus="onInputFocus"/>
+      </view>
+      <view wx:if="{{keyword}}" class="search-clear" bindtap="clearSearch">×</view>
     </view>
-    <scroll-view scroll-x class="type-filter">
-      <view class="type-item {{typeId == 0 ? 'active' : ''}}" bindtap="filterType" data-id="0">全部</view>
-      <view class="type-item {{typeId == item.typeId ? 'active' : ''}}" 
-            wx:for="{{deviceTypes}}" wx:key="typeId" 
-            bindtap="filterType" data-id="{{item.typeId}}">
-        {{item.typeName}}
+    <scroll-view scroll-x class="category-filter">
+      <view class="category-item {{category == '' ? 'active' : ''}}" bindtap="filterCategory" data-category="">全部</view>
+      <view class="category-item {{category == 'fixed' ? 'active' : ''}}" bindtap="filterCategory" data-category="fixed">固定设备</view>
+      <view class="category-item {{category == 'state' ? 'active' : ''}}" bindtap="filterCategory" data-category="state">国资设备</view>
+      <view class="category-item {{category == 'instrument' ? 'active' : ''}}" bindtap="filterCategory" data-category="instrument">仪器仪表</view>
+      <view class="category-item {{category == 'consumables' ? 'active' : ''}}" bindtap="filterCategory" data-category="consumables">易耗品</view>
+    </scroll-view>
+    
+    <!-- 实验室筛选 -->
+    <scroll-view scroll-x class="lab-filter">
+      <view class="lab-item {{selectedLabId == 0 ? 'active' : ''}}" catchtap="filterLab" data-lab-id="0">全部实验室</view>
+      <view wx:for="{{labs}}" wx:key="labId" class="lab-item {{selectedLabId == item.labId ? 'active' : ''}}" catchtap="filterLab" data-lab-id="{{item.labId}}">
+        {{item.labName}}
       </view>
     </scroll-view>
   </view>
 
   <!-- 设备列表 -->
   <scroll-view scroll-y class="device-list" bindscrolltolower="loadMore" refresher-enabled refresher-triggered="{{refreshing}}" bindrefresherrefresh="onRefresh">
-    <view class="device-card card" wx:for="{{devices}}" wx:key="deviceId" bindtap="goDetail" data-id="{{item.deviceId}}" data-name="{{item.deviceName}}" data-status="{{item.status}}">
+    <view class="device-card card" wx:for="{{devices}}" wx:key="deviceId" catchtap="goDetail" data-id="{{item.deviceId}}" data-name="{{item.deviceName}}" data-status="{{item.status}}" data-category="{{item.deviceTypeCategory}}">
       <image class="device-img" src="{{item.image || '/images/default-device.png'}}" mode="aspectFill"></image>
       <view class="device-info">
         <view class="device-name ellipsis">{{item.deviceName}}</view>
         <view class="device-model">型号：{{item.model}}</view>
         <view class="device-lab">位置：{{item.lab.labName}}</view>
+        <view class="device-category">
+          <text class="tag {{item.deviceTypeCategory == 'fixed' ? 'tag-info' : (item.deviceTypeCategory == 'state' ? 'tag-danger' : (item.deviceTypeCategory == 'instrument' ? 'tag-warning' : 'tag-success'))}}">
+            {{getCategoryLabel(item.deviceTypeCategory)}}
+          </text>
+          <text wx:if="item.deviceTypeCategory == 'consumables'" class="stock-info">库存：{{item.stock || 0}}</text>
+        </view>
         <view class="device-status">
           <text class="tag {{item.status == '正常' ? 'tag-success' : (item.status == '借用中' ? 'tag-warning' : 'tag-danger')}}">
             {{item.status}}

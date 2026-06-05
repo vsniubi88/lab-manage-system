@@ -20,7 +20,7 @@
 
   <!-- 核心菜单 -->
   <view class="menu-grid">
-    <view class="menu-item" bindtap="goDevices" data-status="0">
+    <view class="menu-item" bindtap="goBorrow">
       <view class="menu-icon bg-blue">
         <image src="/images/menu-borrow.png"></image>
       </view>

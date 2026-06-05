@@ -13,9 +13,14 @@
         <el-table-column prop="labId" label="ID" width="80" />
         <el-table-column prop="labName" label="实验室名称" />
         <el-table-column prop="location" label="位置" />
+        <el-table-column label="管理员">
+          <template #default="{ row }">
+            {{ row.managers && row.managers.length > 0 ? row.managers.map(m => m.realName).join(', ') : '未分配' }}
+          </template>
+        </el-table-column>
         <el-table-column label="负责人">
           <template #default="{ row }">
-            {{ row.manager?.realName || '未分配' }}
+            {{ row.supervisors && row.supervisors.length > 0 ? row.supervisors.map(s => s.realName).join(', ') : '未分配' }}
           </template>
         </el-table-column>
         <el-table-column prop="status" label="状态" width="100">
@@ -47,8 +52,18 @@
         <el-form-item label="实验室位置" prop="location">
           <el-input v-model="labForm.location" />
         </el-form-item>
-        <el-form-item label="负责人" prop="manager">
-          <el-select v-model="labForm.manager" placeholder="请选择负责人">
+        <el-form-item label="管理员" prop="managers">
+          <el-select v-model="labForm.managers" multiple placeholder="请选择管理员" style="width: 100%">
+            <el-option
+              v-for="item in managers"
+              :key="item.userId"
+              :label="item.realName"
+              :value="item.userId"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="负责人" prop="supervisors">
+          <el-select v-model="labForm.supervisors" multiple placeholder="请选择负责人" style="width: 100%">
             <el-option
               v-for="item in managers"
               :key="item.userId"
@@ -90,14 +105,16 @@ const labForm = reactive({
   labId: null,
   labName: '',
   location: '',
-  manager: null,
+  managers: [],
+  supervisors: [],
   status: 1
 })
 
 const labRules = {
   labName: [{ required: true, message: '请输入实验室名称', trigger: 'blur' }],
   location: [{ required: true, message: '请输入位置', trigger: 'blur' }],
-  manager: [{ required: true, message: '请选择负责人', trigger: 'change' }]
+  managers: [{ required: true, message: '请选择管理员', trigger: 'change' }],
+  supervisors: [{ required: true, message: '请选择负责人', trigger: 'change' }]
 }
 
 const getList = async () => {
@@ -127,14 +144,15 @@ const getManagers = async () => {
 
 const handleAdd = () => {
   dialogType.value = 'add'
-  Object.assign(labForm, { labId: null, labName: '', location: '', manager: null, status: 1 })
+  Object.assign(labForm, { labId: null, labName: '', location: '', managers: [], supervisors: [], status: 1 })
   dialogVisible.value = true
 }
 
 const handleEdit = (row) => {
   dialogType.value = 'edit'
   Object.assign(labForm, row)
-  labForm.manager = row.manager?.userId
+  labForm.managers = row.managers && row.managers.length > 0 ? row.managers.map(m => m.userId) : []
+  labForm.supervisors = row.supervisors && row.supervisors.length > 0 ? row.supervisors.map(s => s.userId) : []
   dialogVisible.value = true
 }
 
@@ -158,7 +176,7 @@ const submitForm = async () => {
       try {
         const data = {
           ...labForm,
-          manager: { userId: labForm.manager }
+          managers: labForm.managers.map(userId => ({ userId }))
         }
         
         let res

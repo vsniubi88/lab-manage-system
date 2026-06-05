@@ -18,6 +18,7 @@ public interface BorrowRecordService {
     List<BorrowRecord> findByUserIdAndStatus(Long userId, String status);
     List<BorrowRecord> findByStatus(String status);
     List<BorrowRecord> findByDeviceId(Long deviceId);
+    List<BorrowRecord> findByDeviceIdAndStatus(Long deviceId, String status);
     void deleteById(Long id);
     Map<String, Object> getStatistics();
 }

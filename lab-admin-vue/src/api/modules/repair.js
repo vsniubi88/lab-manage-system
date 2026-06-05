@@ -1,4 +1,4 @@
-import api from '../index'
+import api from '../../utils/request'
 
 export default {
   // 获取报修列表

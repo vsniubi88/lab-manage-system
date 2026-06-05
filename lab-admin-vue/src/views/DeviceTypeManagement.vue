@@ -11,8 +11,16 @@
       <!-- 表格 -->
       <el-table :data="typeList" v-loading="loading" border style="width: 100%">
         <el-table-column prop="typeId" label="ID" width="80" />
-        <el-table-column prop="typeName" label="类型名称" />
-        <el-table-column prop="description" label="类型描述" />
+        <el-table-column label="类型名称" width="120">
+          <template #default="{ row }">
+            {{ getTypeName(row.typeName) }}
+          </template>
+        </el-table-column>
+        <el-table-column label="类型描述">
+          <template #default="{ row }">
+            {{ row.description || getTypeDescription(row.typeName) }}
+          </template>
+        </el-table-column>
         <el-table-column label="操作" width="180">
           <template #default="{ row }">
             <el-button size="small" @click="handleEdit(row)">编辑</el-button>
@@ -129,6 +137,26 @@ const submitForm = async () => {
       }
     }
   })
+}
+
+const getTypeName = (typeName) => {
+  const typeMap = {
+    'fixed': '固定设备',
+    'state': '国资设备',
+    'instrument': '仪器仪表',
+    'consumables': '易耗品'
+  }
+  return typeMap[typeName] || typeName
+}
+
+const getTypeDescription = (typeName) => {
+  const descriptionMap = {
+    'fixed': '仅可查看，不可外借',
+    'state': '需管理员+负责人两级审核，必须归还',
+    'instrument': '一级审核，借用后需归还',
+    'consumables': '无需审核，领用出库，扣减库存，无需归还'
+  }
+  return descriptionMap[typeName] || ''
 }
 
 onMounted(() => {

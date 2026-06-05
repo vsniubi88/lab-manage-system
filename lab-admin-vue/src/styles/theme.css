@@ -1,0 +1,156 @@
+:root {
+  --bg-color: #ffffff;
+  --text-color: #303133;
+  --border-color: #e6e6e6;
+  --main-bg: #f0f2f5;
+  --aside-bg: #304156;
+  --aside-text: #bfcbd9;
+  --aside-active-text: #409EFF;
+  --header-bg: #ffffff;
+  --card-bg: #ffffff;
+}
+
+:root[data-theme="dark"] {
+  --bg-color: #1a1a1a;
+  --text-color: #e0e0e0;
+  --border-color: #333333;
+  --main-bg: #242424;
+  --aside-bg: #1f2329;
+  --aside-text: #b3b3b3;
+  --aside-active-text: #409EFF;
+  --header-bg: #242424;
+  --card-bg: #2d2d2d;
+}
+
+/* 全局样式 */
+body {
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  transition: all 0.3s ease;
+}
+
+/* 布局样式 */
+.layout-container .aside {
+  background-color: var(--aside-bg);
+  transition: all 0.3s ease;
+}
+
+.layout-container .logo {
+  background-color: #2b2f3a;
+  color: #fff;
+  transition: all 0.3s ease;
+}
+
+.layout-container .el-menu-vertical {
+  background-color: var(--aside-bg);
+  text-color: var(--aside-text);
+  transition: all 0.3s ease;
+}
+
+.layout-container .header {
+  background-color: var(--header-bg);
+  border-bottom: 1px solid var(--border-color);
+  transition: all 0.3s ease;
+}
+
+.layout-container .main {
+  background-color: var(--main-bg);
+  transition: all 0.3s ease;
+}
+
+/* 卡片样式 */
+.el-card {
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-color);
+  transition: all 0.3s ease;
+}
+
+/* 表格样式 */
+.el-table {
+  background-color: var(--card-bg);
+  color: var(--text-color);
+  transition: all 0.3s ease;
+}
+
+.el-table th {
+  background-color: var(--main-bg);
+  color: var(--text-color);
+  transition: all 0.3s ease;
+}
+
+.el-table tr {
+  background-color: var(--card-bg);
+  transition: all 0.3s ease;
+}
+
+.el-table tr:hover {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+/* 表单样式 */
+.el-form-item__label {
+  color: var(--text-color);
+  transition: all 0.3s ease;
+}
+
+.el-input {
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-color);
+  color: var(--text-color);
+  transition: all 0.3s ease;
+}
+
+.el-input__wrapper {
+  background-color: var(--card-bg);
+  transition: all 0.3s ease;
+}
+
+.el-select {
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-color);
+  color: var(--text-color);
+  transition: all 0.3s ease;
+}
+
+.el-select__wrapper {
+  background-color: var(--card-bg);
+  transition: all 0.3s ease;
+}
+
+/* 按钮样式 */
+.el-button {
+  transition: all 0.3s ease;
+}
+
+/* 对话框样式 */
+.el-dialog {
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-color);
+  transition: all 0.3s ease;
+}
+
+.el-dialog__header {
+  border-bottom: 1px solid var(--border-color);
+  transition: all 0.3s ease;
+}
+
+.el-dialog__title {
+  color: var(--text-color);
+  transition: all 0.3s ease;
+}
+
+/* 标签样式 */
+.el-tag {
+  transition: all 0.3s ease;
+}
+
+/* 面包屑样式 */
+.el-breadcrumb__inner {
+  color: var(--text-color);
+  transition: all 0.3s ease;
+}
+
+.el-breadcrumb__inner a {
+  color: var(--text-color);
+  transition: all 0.3s ease;
+}

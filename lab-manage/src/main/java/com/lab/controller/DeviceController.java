@@ -16,8 +16,14 @@ public class DeviceController {
     private DeviceService deviceService;
 
     @GetMapping
-    public Result<List<Device>> findAll() {
-        return Result.success(deviceService.findAll());
+    public Result<org.springframework.data.domain.Page<Device>> findAll(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(required = false) String deviceName,
+            @RequestParam(required = false) String deviceTypeCategory,
+            @RequestParam(required = false) String status) {
+        org.springframework.data.domain.Pageable pageable = org.springframework.data.domain.PageRequest.of(page, size);
+        return Result.success(deviceService.searchWithTypeCategory(deviceName, null, status, deviceTypeCategory, null, pageable));
     }
 
     @GetMapping("/{id}")

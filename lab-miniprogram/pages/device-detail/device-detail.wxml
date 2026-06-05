@@ -1,7 +1,7 @@
 <!--pages/device-detail/device-detail.wxml-->
 <view class="container pb-120">
   <!-- 图片展示 -->
-  <image class="device-banner" src="{{device.image || '/images/default-device.png'}}" mode="aspectFill" bindtap="previewImage"></image>
+  <image class="device-banner" src="{{device.imageUrl || '/images/default-device.png'}}" mode="aspectFill" bindtap="previewImage"></image>
 
   <!-- 基本信息 -->
   <view class="section card">
@@ -20,26 +20,26 @@
     <view class="section-title">详细信息</view>
     <view class="info-row">
       <text class="label">设备编号</text>
-      <text class="value">{{device.deviceId}}</text>
+      <text class="value">{{device.deviceCode}}</text>
     </view>
     <view class="info-row">
       <text class="label">设备类型</text>
-      <text class="value">{{device.deviceType.typeName}}</text>
+      <text class="value">{{device.deviceTypeCategory == 'fixed' ? '固定设备' : (device.deviceTypeCategory == 'state' ? '国资设备' : (device.deviceTypeCategory == 'instrument' ? '仪器仪表' : (device.deviceTypeCategory == 'consumables' ? '易耗品' : '未知')))}}</text>
     </view>
     <view class="info-row">
       <text class="label">采购日期</text>
       <text class="value">{{device.purchaseDate || '2024-01-01'}}</text>
     </view>
     <view class="info-row">
-      <text class="label">负责人</text>
-      <text class="value">{{device.lab.manager}}</text>
+      <text class="label">管理员</text>
+      <text class="value">{{device.managerName || '未分配'}}</text>
     </view>
   </view>
 
   <!-- 设备描述 -->
   <view class="section card">
     <view class="section-title">设备描述</view>
-    <view class="description">{{device.description || '暂无详细描述信息。'}}</view>
+    <view class="description">{{device.remark || '暂无详细描述信息。'}}</view>
   </view>
 
   <!-- 底部操作栏 -->

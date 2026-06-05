@@ -8,6 +8,7 @@ public interface LabService {
     Lab save(Lab lab);
     Optional<Lab> findById(Long id);
     List<Lab> findAll();
+    List<Lab> findAllWithManagers();
     List<Lab> findByStatus(Integer status);
     void deleteById(Long id);
 }

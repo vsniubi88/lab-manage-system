@@ -16,4 +16,5 @@ public interface UserService {
     List<User> findByRole(String role);
     void deleteById(Long id);
     boolean existsByUsername(String username);
+    Page<User> findByUsernameContaining(String username, Pageable pageable);
 }

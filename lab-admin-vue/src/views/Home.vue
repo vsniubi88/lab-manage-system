@@ -3,7 +3,7 @@
     <!-- 数据概览 -->
     <el-row :gutter="20">
       <el-col :span="6" v-for="item in statsCards" :key="item.title">
-        <el-card shadow="hover" class="stats-card">
+        <el-card shadow="hover" class="stats-card" @click="handleCardClick(item.title)" style="cursor: pointer;">
           <div class="stats-icon" :style="{ backgroundColor: item.color }">
             <el-icon><component :is="item.icon" /></el-icon>
           </div>
@@ -66,6 +66,7 @@
 
 <script setup>
 import { ref, onMounted, onUnmounted, nextTick } from 'vue'
+import { useRouter } from 'vue-router'
 import * as echarts from 'echarts'
 import { 
   Monitor, Stamp, Tools, TrendCharts 
@@ -73,6 +74,27 @@ import {
 import statisticsApi from '@/api/modules/statistics'
 import applyApi from '@/api/modules/apply'
 import { ElMessage } from 'element-plus'
+
+const router = useRouter()
+
+const handleCardClick = (title) => {
+  switch (title) {
+    case '总设备数':
+      router.push('/devices')
+      break
+    case '待审核申请':
+      router.push('/apply-review')
+      break
+    case '维修中设备':
+      router.push({ path: '/repair', query: { status: 1 } })
+      break
+    case '本月借出次数':
+      router.push('/statistics')
+      break
+    default:
+      break
+  }
+}
 
 const pieChartRef = ref(null)
 const lineChartRef = ref(null)
@@ -108,9 +130,13 @@ const getStats = async () => {
 
 const getPendingApplies = async () => {
   try {
-    const res = await applyApi.getList({ page: 0, size: 5, status: '待审核' })
+    const res = await applyApi.getList({ page: 0, size: 5 })
     if (res.code === 200) {
-      pendingApplies.value = res.data.content
+      // 过滤出所有待审核状态的申请（包括待审核、待负责人审核、待管理员审核）
+      const allApplies = res.data.content
+      pendingApplies.value = allApplies.filter(apply => 
+        ['待审核', '待负责人审核', '待管理员审核'].includes(apply.status)
+      )
     }
   } catch (error) {
     console.error('获取待审核申请失败:', error)
@@ -168,6 +194,15 @@ const initCharts = () => {
         data: []
       }
     ]
+  })
+  
+  // 添加饼图点击事件
+  pieChart.on('click', function(params) {
+    // 跳转到设备管理页面，并传递状态参数
+    router.push({
+      path: '/devices',
+      query: { status: params.name }
+    })
   })
 
   // 折线图
@@ -236,13 +271,14 @@ onUnmounted(() => {
   flex: 1;
 }
 .stats-title {
-  color: #999;
+  color: var(--text-color);
+  opacity: 0.7;
   font-size: 14px;
 }
 .stats-value {
   font-size: 24px;
   font-weight: bold;
-  color: #333;
+  color: var(--text-color);
   margin-top: 5px;
 }
 .chart-row {

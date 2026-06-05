@@ -4,10 +4,10 @@ const request = require('../../utils/request');
 Page({
   data: {
     categories: [
-      { id: 1, name: '电子仪器', icon: '/images/cat-elec.png' },
-      { id: 2, name: '测量工具', icon: '/images/cat-measure.png' },
-      { id: 3, name: '机械设备', icon: '/images/cat-mech.png' },
-      { id: 4, name: '实验耗材', icon: '/images/cat-tools.png' }
+      { id: 'instrument', name: '仪器仪表', icon: '/images/cat-elec.png' },
+      { id: 'fixed', name: '固定设备', icon: '/images/cat-measure.png' },
+      { id: 'state', name: '国资设备', icon: '/images/cat-mech.png' },
+      { id: 'consumables', name: '易耗品', icon: '/images/cat-tools.png' }
     ]
   },
 
@@ -30,12 +30,17 @@ Page({
     });
   },
 
-  // index.js 修改
+  goBorrow() {
+    wx.switchTab({
+      url: '/pages/borrow/borrow'
+    });
+  },
+
   goDevices(e) {
     const { cid, status } = e.currentTarget.dataset;
-    getApp().globalData.deviceFilter = { typeId: cid, status: status };
-    wx.switchTab({ url: '/pages/devices/devices' });
-  }, // <-- 这里现在已经有了正确的逗号
+    getApp().globalData.deviceFilter = { category: cid, status: status };
+    wx.switchTab({ url: `/pages/devices/devices?category=${cid}` });
+  },
   goRepair() {
     wx.navigateTo({
       url: '/pages/repair/repair'

@@ -27,6 +27,28 @@ Page({
     this.getList();
   },
 
+  // 格式化时间
+  formatTime (timeStr) {
+    if (!timeStr) return '';
+    const date = new Date(timeStr);
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    const hours = String(date.getHours()).padStart(2, '0');
+    const minutes = String(date.getMinutes()).padStart(2, '0');
+    return `${year}-${month}-${day} ${hours}:${minutes}`;
+  },
+
+  // 格式化日期
+  formatDate (dateStr) {
+    if (!dateStr) return '';
+    const date = new Date(dateStr);
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  },
+
   getList () {
     if (this.data.loading || !this.data.hasMore) return;
     this.setData({ loading: true });
@@ -36,8 +58,20 @@ Page({
       size: this.data.size,
       status: this.data.status || null
     }).then(res => {
+      // 格式化时间字段
+      const formattedList = res.content.map(item => {
+        return {
+          ...item,
+          createTime: this.formatTime(item.createTime),
+          approveTime: this.formatTime(item.approveTime),
+          firstApproveTime: this.formatTime(item.firstApproveTime),
+          secondApproveTime: this.formatTime(item.secondApproveTime),
+          borrowTime: this.formatDate(item.borrowTime),
+          returnTime: this.formatDate(item.returnTime)
+        };
+      });
       this.setData({
-        list: this.data.page === 0 ? res.content : [...this.data.list, ...res.content],
+        list: this.data.page === 0 ? formattedList : [...this.data.list, ...formattedList],
         hasMore: !res.last,
         loading: false
       });

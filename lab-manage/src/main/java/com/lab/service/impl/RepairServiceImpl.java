@@ -61,7 +61,7 @@ public class RepairServiceImpl implements RepairService {
 
     @Override
     public void deleteById(Long id) {
-        repairRepository.deleteById(id);
+        repairRepository.softDeleteById(id);
     }
 
     @Override

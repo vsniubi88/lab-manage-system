@@ -1,4 +1,4 @@
-import api from '../index'
+import api from '../../utils/request'
 
 export default {
   // 获取设备列表
@@ -34,5 +34,20 @@ export default {
   // 获取所有实验室
   getLabs() {
     return api.get('/admin/labs')
+  },
+  
+  // 获取所有管理者
+  getManagers() {
+    return api.get('/admin/users/role/ROLE_MANAGER')
+  },
+
+  // 更新设备库存
+  updateStock(deviceId, stock) {
+    return api.put(`/admin/devices/${deviceId}/stock`, null, { params: { stock } })
+  },
+
+  // 检查设备编号是否存在
+  checkDeviceCode(params) {
+    return api.get('/admin/devices/check-device-code', { params })
   }
 }

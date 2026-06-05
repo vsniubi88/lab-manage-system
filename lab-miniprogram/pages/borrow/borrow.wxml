@@ -11,14 +11,14 @@
       <text class="value">{{userInfo.realName}}</text>
     </view>
 
-    <picker mode="date" value="{{borrowDate}}" start="{{minDate}}" bindchange="onDateChange" data-type="borrow">
+    <picker mode="date" value="{{minDate}}" start="{{minDate}}" bindchange="onDateChange" data-type="borrow">
       <view class="form-item arrow">
         <text class="label">借用日期</text>
         <text class="value {{!borrowDate ? 'placeholder' : ''}}">{{borrowDate || '请选择'}}</text>
       </view>
     </picker>
 
-    <picker mode="date" value="{{returnDate}}" start="{{borrowDate || minDate}}" bindchange="onDateChange" data-type="return">
+    <picker mode="date" value="{{minDate}}" start="{{borrowDate || minDate}}" bindchange="onDateChange" data-type="return">
       <view class="form-item arrow">
         <text class="label">预计归还</text>
         <text class="value {{!returnDate ? 'placeholder' : ''}}">{{returnDate || '请选择'}}</text>

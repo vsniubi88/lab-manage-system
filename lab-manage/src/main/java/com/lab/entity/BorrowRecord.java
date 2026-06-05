@@ -1,10 +1,20 @@
 package com.lab.entity;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.Where;
+
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "borrow_record")
+@Table(name = "borrow_record", indexes = {
+    @Index(name = "idx_borrow_apply_id", columnList = "apply_id"),
+    @Index(name = "idx_borrow_device_id", columnList = "device_id"),
+    @Index(name = "idx_borrow_user_id", columnList = "user_id"),
+    @Index(name = "idx_borrow_status", columnList = "status"),
+    @Index(name = "idx_borrow_borrow_time", columnList = "borrow_time"),
+    @Index(name = "idx_borrow_deleted", columnList = "deleted")
+})
+@Where(clause = "deleted = 0")
 public class BorrowRecord {
 
     @Id
@@ -33,7 +43,35 @@ public class BorrowRecord {
     @Column(name = "status", length = 20)
     private String status;
 
-    // Getters and Setters
+    @Column(name = "create_time")
+    private LocalDateTime createTime;
+
+    @Column(name = "update_time")
+    private LocalDateTime updateTime;
+
+    @Column(name = "create_by")
+    private Long createBy;
+
+    @Column(name = "update_by")
+    private Long updateBy;
+
+    @Column(name = "deleted", columnDefinition = "tinyint(1) DEFAULT 0 COMMENT '软删除标记：0未删除|1已删除'")
+    private Boolean deleted = false;
+
+    @PrePersist
+    protected void onCreate() {
+        createTime = LocalDateTime.now();
+        updateTime = LocalDateTime.now();
+        if (deleted == null) {
+            deleted = false;
+        }
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        updateTime = LocalDateTime.now();
+    }
+
     public Long getRecordId() {
         return recordId;
     }
@@ -88,5 +126,45 @@ public class BorrowRecord {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public LocalDateTime getCreateTime() {
+        return createTime;
+    }
+
+    public void setCreateTime(LocalDateTime createTime) {
+        this.createTime = createTime;
+    }
+
+    public LocalDateTime getUpdateTime() {
+        return updateTime;
+    }
+
+    public void setUpdateTime(LocalDateTime updateTime) {
+        this.updateTime = updateTime;
+    }
+
+    public Long getCreateBy() {
+        return createBy;
+    }
+
+    public void setCreateBy(Long createBy) {
+        this.createBy = createBy;
+    }
+
+    public Long getUpdateBy() {
+        return updateBy;
+    }
+
+    public void setUpdateBy(Long updateBy) {
+        this.updateBy = updateBy;
+    }
+
+    public Boolean getDeleted() {
+        return deleted;
+    }
+
+    public void setDeleted(Boolean deleted) {
+        this.deleted = deleted;
     }
 }

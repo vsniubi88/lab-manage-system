@@ -65,8 +65,13 @@ public class BorrowRecordServiceImpl implements BorrowRecordService {
     }
 
     @Override
+    public List<BorrowRecord> findByDeviceIdAndStatus(Long deviceId, String status) {
+        return borrowRecordRepository.findByDeviceDeviceIdAndStatus(deviceId, status);
+    }
+
+    @Override
     public void deleteById(Long id) {
-        borrowRecordRepository.deleteById(id);
+        borrowRecordRepository.softDeleteById(id);
     }
 
     @Override
